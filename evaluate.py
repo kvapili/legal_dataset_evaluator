@@ -33,89 +33,7 @@ FIELD_CONFIG = {
     "typeOfRoad": {"pred_compare_key": "class", "attribute_mode": "overlap_span_and_value"},
 }
 
-POSITION_RE = re.compile(r"\((\d+)\s*,\s*(\d+)\)")
 PRED_COL_RE = re.compile(r"^(?P<field>.+?)(?:_(?P<slot>\d+))?_(?P<kind>span|value|class)$")
-
-LANGEXTRACT_FIELD_MAP = {
-    "AmountUsed": "amountUsed",
-    "SubstanceUsed": "substanceUsed",
-    "CheckedBy": "checkedBy",
-    "PlaceOfOffense": "placeOfOffense",
-    "MeasuringDevice": "measuringDevice",
-    "Measuringmethod": "measuringMethod",
-    "VehicleModel": "vehicleModel",
-    "DateOfOffense": "dateOfOffense",
-    "MeasuringTime": "measuringTime",
-    "TimeOfOffense": "timeOfOffense",
-    "VehicleType": "vehicleType",
-    "RefusedTesting": "refusedTesting",
-    "PlaceDetails": "placeDetails",
-    "GeographicalDetails": "geographicalDetails",
-    "ReasonForCheck": "reasonForCheck",
-    "LicenseStatus": "licenseStatus",
-    "LawBroken": "lawBroken",
-    "TypeOfRoad": "typeOfRoad",
-}
-
-GOLD_FIELD_ALIASES = {
-    "amountused.text.curated": "amountUsed.text.curated",
-    "amountused.value.curated": "amountUsed.value.curated",
-    "amountused.position.curated": "amountUsed.position.curated",
-    "substanceused.text.curated": "substanceUsed.text.curated",
-    "substanceused.value.curated": "substanceUsed.value.curated",
-    "substanceused.position.curated": "substanceUsed.position.curated",
-    "checkedby.text.curated": "checkedBy.text.curated",
-    "checkedby.value.curated": "checkedBy.value.curated",
-    "checkedby.position.curated": "checkedBy.position.curated",
-    "placeofoffense.text.curated": "placeOfOffense.text.curated",
-    "placeofoffense.value.curated": "placeOfOffense.value.curated",
-    "placeofoffense.position.curated": "placeOfOffense.position.curated",
-    "measuringdevice.text.curated": "measuringDevice.text.curated",
-    "measuringdevice.value.curated": "measuringDevice.value.curated",
-    "measuringdevice.position.curated": "measuringDevice.position.curated",
-    "measuringmethod.text.curated": "measuringMethod.text.curated",
-    "measuringmethod.value.curated": "measuringMethod.value.curated",
-    "measuringmethod.position.curated": "measuringMethod.position.curated",
-    "measuringmethods.text.curated": "measuringMethod.text.curated",
-    "measuringmethods.value.curated": "measuringMethod.value.curated",
-    "measuringmethods.position.curated": "measuringMethod.position.curated",
-    "vehiclemodel.text.curated": "vehicleModel.text.curated",
-    "vehiclemodel.value.curated": "vehicleModel.value.curated",
-    "vehiclemodel.position.curated": "vehicleModel.position.curated",
-    "dateofoffense.text.curated": "dateOfOffense.text.curated",
-    "dateofoffense.value.curated": "dateOfOffense.value.curated",
-    "dateofoffense.position.curated": "dateOfOffense.position.curated",
-    "measuringtime.text.curated": "measuringTime.text.curated",
-    "measuringtime.value.curated": "measuringTime.value.curated",
-    "measuringtime.position.curated": "measuringTime.position.curated",
-    "timeofoffense.text.curated": "timeOfOffense.text.curated",
-    "timeofoffense.value.curated": "timeOfOffense.value.curated",
-    "timeofoffense.position.curated": "timeOfOffense.position.curated",
-    "vehicletype.text.curated": "vehicleType.text.curated",
-    "vehicletype.value.curated": "vehicleType.value.curated",
-    "vehicletype.position.curated": "vehicleType.position.curated",
-    "refusedtesting.text.curated": "refusedTesting.text.curated",
-    "refusedtesting.value.curated": "refusedTesting.value.curated",
-    "refusedtesting.position.curated": "refusedTesting.position.curated",
-    "placedetails.text.curated": "placeDetails.text.curated",
-    "placedetails.value.curated": "placeDetails.value.curated",
-    "placedetails.position.curated": "placeDetails.position.curated",
-    "geographicaldetails.text.curated": "geographicalDetails.text.curated",
-    "geographicaldetails.value.curated": "geographicalDetails.value.curated",
-    "geographicaldetails.position.curated": "geographicalDetails.position.curated",
-    "reasonforcheck.text.curated": "reasonForCheck.text.curated",
-    "reasonforcheck.value.curated": "reasonForCheck.value.curated",
-    "reasonforcheck.position.curated": "reasonForCheck.position.curated",
-    "licensestatus.text.curated": "licenseStatus.text.curated",
-    "licensestatus.value.curated": "licenseStatus.value.curated",
-    "licensestatus.position.curated": "licenseStatus.position.curated",
-    "typeofroad.text.curated": "typeOfRoad.text.curated",
-    "typeofroad.value.curated": "typeOfRoad.value.curated",
-    "typeofroad.position.curated": "typeOfRoad.position.curated",
-    "id": "id",
-    "text": "text",
-}
-
 
 @dataclass
 class Mention:
@@ -158,13 +76,6 @@ def split_semicolon_list(value: Optional[str]) -> List[str]:
     if cleaned is None:
         return []
     return [part.strip() for part in cleaned.split(";") if part.strip()]
-
-
-def parse_positions(value: Optional[str]) -> List[Tuple[int, int]]:
-    cleaned = clean_cell(value)
-    if cleaned is None:
-        return []
-    return [(int(start), int(end)) for start, end in POSITION_RE.findall(cleaned)]
 
 
 def pad_items(items: Sequence[Optional[str]], length: int) -> List[Optional[str]]:
@@ -214,7 +125,7 @@ def exact_span_match(gold: Mention, pred: Mention) -> bool:
     return gold.raw_text is not None and pred.raw_text is not None and gold.raw_text == pred.raw_text
 
 
-def fuzzy_span_score(gold: Mention, pred: Mention) -> float:
+def overlap_span_score(gold: Mention, pred: Mention) -> float:
     pred_spans = pred.candidate_spans if pred.candidate_spans else ([pred.span] if pred.span else [])
     if gold.span is not None and pred_spans:
         return max((span_iou(gold.span, pred_span) for pred_span in pred_spans), default=0.0)
@@ -276,55 +187,24 @@ def detect_csv_dialect(path: Path) -> str:
     return ";" if first_line.count(";") > first_line.count(",") else ","
 
 
-def normalize_langextract_rows(rows: List[Dict[str, str]]) -> List[Dict[str, str]]:
-    normalized_rows: List[Dict[str, str]] = []
-    for row in rows:
-        normalized: Dict[str, str] = {
-            "index": row.get("id", ""),
-            "text": row.get("text", ""),
-        }
-        for source_field, canonical_field in LANGEXTRACT_FIELD_MAP.items():
-            text_value = row.get(f"{source_field}.text", "")
-            normalized_value = row.get(f"{source_field}.value", "")
-            normalized[f"{canonical_field}_span"] = text_value
-            normalized[f"{canonical_field}_value"] = normalized_value
-            normalized[f"{canonical_field}_class"] = normalized_value
-        normalized_rows.append(normalized)
-    return normalized_rows
-
-
-def normalize_gold_rows(rows: List[Dict[str, str]]) -> List[Dict[str, str]]:
-    normalized_rows: List[Dict[str, str]] = []
-    for row in rows:
-        normalized: Dict[str, str] = {}
-        for key, value in row.items():
-            canonical = GOLD_FIELD_ALIASES.get(key.lstrip("\ufeff").lower())
-            if canonical is not None:
-                normalized[canonical] = value
-        normalized_rows.append(normalized)
-    return normalized_rows
-
-
 def parse_gold_mentions(row: Dict[str, str], field: str) -> List[Mention]:
     texts = split_semicolon_list(row.get(f"{field}.text.curated"))
     values = split_semicolon_list(row.get(f"{field}.value.curated"))
     if field == "refusedTesting":
         values = [normalize_refused_testing_gold(value) for value in values] or values
-    positions = parse_positions(row.get(f"{field}.position.curated"))
-    count = max(len(texts), len(values), len(positions))
+    count = max(len(texts), len(values))
     if count == 0:
         return []
 
     texts = pad_items(texts, count)
     values = pad_items(values, count)
-    positions = pad_items(positions, count)
 
     mentions = []
-    for text, value, position in zip(texts, values, positions):
+    for text, value in zip(texts, values):
         compare_value = normalize_compare_value(value) or normalize_compare_value(text)
         if field == "refusedTesting":
             compare_value = normalize_refused_testing_gold(compare_value)
-        mentions.append(Mention(raw_text=clean_cell(text), compare_value=compare_value, span=position, candidate_spans=None))
+        mentions.append(Mention(raw_text=clean_cell(text), compare_value=compare_value, span=None, candidate_spans=None))
     return mentions
 
 
@@ -371,6 +251,45 @@ def match_mentions_by_value(gold_mentions: Sequence[Mention], pred_mentions: Seq
     return true_positive, false_positive, false_negative
 
 
+def deduplicate_mentions(mentions: Sequence[Mention], attribute_mode: str) -> List[Mention]:
+    deduped: List[Mention] = []
+    seen = set()
+    for mention in mentions:
+        if attribute_mode == "value_only":
+            key = mention.compare_value
+        elif attribute_mode in {"exact_span_only", "overlap_span_only"}:
+            key = mention.raw_text
+        elif attribute_mode in {"exact_span_and_value", "overlap_span_and_value"}:
+            key = (mention.raw_text, mention.compare_value)
+        else:
+            raise ValueError(f"Unsupported attribute_mode: {attribute_mode}")
+        if key in seen:
+            continue
+        seen.add(key)
+        deduped.append(mention)
+    return deduped
+
+
+def attribute_document_match(
+    gold_mentions: Sequence[Mention],
+    pred_mentions: Sequence[Mention],
+    attribute_mode: str,
+    span_mode: str,
+    require_value: bool,
+) -> bool:
+    if attribute_mode == "value_only":
+        gold_counter = Counter(m.compare_value for m in gold_mentions if m.compare_value is not None)
+        pred_counter = Counter(m.compare_value for m in pred_mentions if m.compare_value is not None)
+        return gold_counter == pred_counter
+    attribute_matches = match_mentions(
+        gold_mentions,
+        pred_mentions,
+        span_mode,
+        require_value=require_value,
+    )
+    return len(attribute_matches) == len(gold_mentions) == len(pred_mentions)
+
+
 def match_mentions(
     gold_mentions: Sequence[Mention],
     pred_mentions: Sequence[Mention],
@@ -387,7 +306,7 @@ def match_mentions(
             if span_mode == "exact":
                 score = 1.0 if exact_span_match(gold, pred) else 0.0
             elif span_mode == "fuzzy":
-                score = fuzzy_span_score(gold, pred)
+                score = overlap_span_score(gold, pred)
             else:
                 raise ValueError(f"Unsupported span mode: {span_mode}")
             if score > 0:
@@ -475,12 +394,15 @@ def evaluate(gold_rows: List[Dict[str, str]], pred_rows: List[Dict[str, str]]) -
             per_label_gold.update(m.compare_value for m in gold_mentions if m.compare_value is not None)
             per_label_pred.update(m.compare_value for m in pred_mentions if m.compare_value is not None)
 
-            gold_counter = Counter(m.compare_value for m in gold_mentions if m.compare_value is not None)
-            pred_counter = Counter(m.compare_value for m in pred_mentions if m.compare_value is not None)
-            value_doc_match = gold_counter == pred_counter
-            gold_value_set = {m.compare_value for m in gold_mentions if m.compare_value is not None}
-            pred_value_set = {m.compare_value for m in pred_mentions if m.compare_value is not None}
-            value_doc_dedup_match = gold_value_set == pred_value_set
+            dedup_gold_mentions = deduplicate_mentions(gold_mentions, config["attribute_mode"])
+            dedup_pred_mentions = deduplicate_mentions(pred_mentions, config["attribute_mode"])
+            dedup_attribute_doc_match = attribute_document_match(
+                dedup_gold_mentions,
+                dedup_pred_mentions,
+                config["attribute_mode"],
+                span_mode,
+                require_value_for_attribute,
+            )
 
             exact_span_matches = match_mentions(gold_mentions, pred_mentions, "exact", require_value=False)
             exact_span_tp += len(exact_span_matches)
@@ -529,15 +451,16 @@ def evaluate(gold_rows: List[Dict[str, str]], pred_rows: List[Dict[str, str]]) -
                 if gold_mentions[gold_idx].compare_value == pred_mentions[pred_idx].compare_value:
                     exact_value_matches_on_attribute_pairs += 1
 
-            if config["attribute_mode"] == "value_only":
-                attribute_doc_match = value_doc_match
-            else:
-                attribute_doc_match = (
-                    len(attribute_matches) == len(gold_mentions) == len(pred_mentions)
-                )
+            attribute_doc_match = attribute_document_match(
+                gold_mentions,
+                pred_mentions,
+                config["attribute_mode"],
+                span_mode,
+                require_value_for_attribute,
+            )
             if attribute_doc_match:
                 field_document_matches += 1
-            if value_doc_dedup_match:
+            if dedup_attribute_doc_match:
                 field_document_dedup_matches += 1
 
         field_report = {
@@ -574,20 +497,6 @@ def evaluate(gold_rows: List[Dict[str, str]], pred_rows: List[Dict[str, str]]) -
         }
         if config["attribute_mode"] == "value_only":
             field_report["attribute_metrics"]["value_accuracy"] = field_report["value_metrics"]["precision"]
-        if config["pred_compare_key"] == "class":
-            label_metrics = {}
-            macro_scores = []
-            for label in sorted(set(per_label_gold) | set(per_label_pred)):
-                label_tp = min(per_label_gold[label], per_label_pred[label])
-                label_fp = per_label_pred[label] - label_tp
-                label_fn = per_label_gold[label] - label_tp
-                metrics = aggregate_prf(label_tp, label_fp, label_fn)
-                label_metrics[label] = metrics
-                macro_scores.append(metrics["f1"])
-            field_report["classification_metrics"] = {
-                "macro_f1": safe_div(sum(macro_scores), len(macro_scores)),
-                "labels": label_metrics,
-            }
         per_field[field] = field_report
         field_doc_match_counts[field] = field_document_matches
         field_doc_dedup_match_counts[field] = field_document_dedup_matches
@@ -606,44 +515,18 @@ def evaluate(gold_rows: List[Dict[str, str]], pred_rows: List[Dict[str, str]]) -
                 config["pred_compare_key"],
             )
             total_doc_field_pairs += 1
-            if config["attribute_mode"] == "value_only":
-                gold_counter = Counter(m.compare_value for m in gold_mentions if m.compare_value is not None)
-                pred_counter = Counter(m.compare_value for m in pred_mentions if m.compare_value is not None)
-                attribute_doc_match = gold_counter == pred_counter
-            else:
-                attribute_matches = match_mentions(
-                    gold_mentions,
-                    pred_mentions,
-                    span_mode,
-                    require_value=require_value_for_attribute,
-                )
-                attribute_doc_match = len(attribute_matches) == len(gold_mentions) == len(pred_mentions)
+            attribute_doc_match = attribute_document_match(
+                gold_mentions,
+                pred_mentions,
+                config["attribute_mode"],
+                span_mode,
+                require_value_for_attribute,
+            )
             if attribute_doc_match:
                 field_matches += 1
         if field_matches == len(field_names):
             document_exact_matches += 1
         document_field_scores.append(safe_div(field_matches, len(field_names)))
-
-    overall_value = aggregate_prf(
-        sum(per_field[field]["value_metrics"]["true_positive"] for field in field_names),
-        sum(per_field[field]["value_metrics"]["false_positive"] for field in field_names),
-        sum(per_field[field]["value_metrics"]["false_negative"] for field in field_names),
-    )
-    overall_exact_span = aggregate_prf(
-        sum(per_field[field]["exact_span_metrics"]["true_positive"] for field in field_names),
-        sum(per_field[field]["exact_span_metrics"]["false_positive"] for field in field_names),
-        sum(per_field[field]["exact_span_metrics"]["false_negative"] for field in field_names),
-    )
-    overall_overlap_span = aggregate_prf(
-        sum(per_field[field]["overlap_span_metrics"]["true_positive"] for field in field_names),
-        sum(per_field[field]["overlap_span_metrics"]["false_positive"] for field in field_names),
-        sum(per_field[field]["overlap_span_metrics"]["false_negative"] for field in field_names),
-    )
-    overall_attribute = aggregate_prf(
-        sum(per_field[field]["attribute_metrics"]["true_positive"] for field in field_names),
-        sum(per_field[field]["attribute_metrics"]["false_positive"] for field in field_names),
-        sum(per_field[field]["attribute_metrics"]["false_negative"] for field in field_names),
-    )
 
     return {
         "inputs": {
@@ -653,11 +536,7 @@ def evaluate(gold_rows: List[Dict[str, str]], pred_rows: List[Dict[str, str]]) -
             "missing_predictions_for_gold_ids": missing_pred,
             "missing_gold_for_prediction_ids": missing_gold,
         },
-        "overall": {
-            "attribute_metrics_micro": overall_attribute,
-            "value_metrics_micro": overall_value,
-            "exact_span_metrics_micro": overall_exact_span,
-            "overlap_span_metrics_micro": overall_overlap_span,
+        "document_summary": {
             "document_exact_match_accuracy": safe_div(document_exact_matches, len(shared_ids)),
             "document_average_field_match_accuracy": safe_div(sum(document_field_scores), len(document_field_scores)),
             "field_level_document_match_accuracy": safe_div(sum(field_doc_match_counts.values()), total_doc_field_pairs),
@@ -672,8 +551,7 @@ def evaluate(gold_rows: List[Dict[str, str]], pred_rows: List[Dict[str, str]]) -
 def load_gold_csv(path: Path) -> List[Dict[str, str]]:
     delimiter = detect_csv_dialect(path)
     with path.open(newline="", encoding="utf-8-sig") as handle:
-        rows = list(csv.DictReader(handle, delimiter=delimiter))
-    return normalize_gold_rows(rows)
+        return list(csv.DictReader(handle, delimiter=delimiter))
 
 
 def load_prediction_csv(path: Path) -> List[Dict[str, str]]:
@@ -684,8 +562,6 @@ def load_prediction_csv(path: Path) -> List[Dict[str, str]]:
         return rows
     if "index" in rows[0]:
         return rows
-    if "id" in rows[0] and "AmountUsed.text" in rows[0]:
-        return normalize_langextract_rows(rows)
     raise ValueError(f"Unsupported prediction format in {path}")
 
 
@@ -698,60 +574,12 @@ def main() -> None:
         help="Path to the prediction CSV.",
     )
     parser.add_argument("--json-out", help="Optional path for the full JSON report.")
-    parser.add_argument(
-        "--attr-only",
-        action="store_true",
-        help="Only print the per-attribute summary columns: attribute, mode, attr_p, attr_r, attr_f1.",
-    )
     args = parser.parse_args()
 
     gold_rows = load_gold_csv(Path(args.gold))
     pred_rows = load_prediction_csv(Path(args.pred))
     report = evaluate(gold_rows, pred_rows)
 
-    overall = report["overall"]
-    if args.attr_only:
-        print("Per-attribute metrics:")
-        print(f"{'attribute':<18} {'mode':<22} {'attr_p':>8} {'attr_r':>8} {'attr_f1':>8} {'doc_acc':>8} {'dedup_doc':>10}")
-        for field, field_report in report["per_field"].items():
-            print(
-                f"{field:<18} "
-                f"{field_report['attribute_mode']:<22} "
-                f"{field_report['attribute_metrics']['precision']:>8.4f} "
-                f"{field_report['attribute_metrics']['recall']:>8.4f} "
-                f"{field_report['attribute_metrics']['f1']:>8.4f} "
-                f"{field_report['document_value_match_accuracy']:>8.4f} "
-                f"{field_report['document_deduplicated_value_match_accuracy']:>10.4f}"
-            )
-        if args.json_out:
-            out_path = Path(args.json_out)
-            out_path.write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
-        return
-
-    print("Overall attribute metrics (micro):")
-    print(json.dumps(overall["attribute_metrics_micro"], indent=2, ensure_ascii=False))
-    print()
-    print("Overall value metrics (micro):")
-    print(json.dumps(overall["value_metrics_micro"], indent=2, ensure_ascii=False))
-    print()
-    print("Overall exact-span metrics (micro):")
-    print(json.dumps(overall["exact_span_metrics_micro"], indent=2, ensure_ascii=False))
-    print()
-    print("Overall overlap-span metrics (micro):")
-    print(json.dumps(overall["overlap_span_metrics_micro"], indent=2, ensure_ascii=False))
-    print()
-    print("Document-level metrics:")
-    print(json.dumps(
-        {
-            "document_exact_match_accuracy": overall["document_exact_match_accuracy"],
-            "document_average_field_match_accuracy": overall["document_average_field_match_accuracy"],
-            "field_level_document_match_accuracy": overall["field_level_document_match_accuracy"],
-            "field_level_document_deduplicated_value_match_accuracy": overall["field_level_document_deduplicated_value_match_accuracy"],
-        },
-        indent=2,
-        ensure_ascii=False,
-    ))
-    print()
     print("Per-attribute metrics:")
     print(
         f"{'attribute':<18} {'mode':<22} {'attr_p':>8} {'attr_r':>8} {'attr_f1':>8} {'exact_p':>8} {'exact_r':>8} {'exact_f1':>8} {'overlap_p':>9} {'overlap_r':>9} {'overlap_f1':>10} {'value_p':>8} {'value_r':>8} {'value_f1':>8} {'doc_acc':>8} {'dedup_doc':>10}"
